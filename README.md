@@ -16,10 +16,10 @@
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> Â·
-  <a href="#architecture">Architecture</a> Â·
-  <a href="#getting-started">Getting started</a> Â·
-  <a href="#running-tests">Tests</a> Â·
+  <a href="#overview">Overview</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#running-tests">Tests</a> ·
   <a href="#limitations">Limitations</a>
 </p>
 
@@ -132,7 +132,7 @@ GitHub Actions compiles and tests the Maven reactor on pushes and pull requests.
 
 ## Project origins
 
-Developed for the **Distributed Systems** course at Instituto Superior TÃ©cnico, University of Lisbon ([course specification](https://github.com/tecnico-distsys/Tuplespaces-2025)).
+Developed for the **Distributed Systems** course at Instituto Superior Técnico, University of Lisbon ([course specification](https://github.com/tecnico-distsys/Tuplespaces-2025)).
 
 ## Usage note
 
