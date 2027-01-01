@@ -1,45 +1,40 @@
-# Replicated TupleSpaces
+<h1 align="center">Replicated TupleSpaces</h1>
 
-> A Linda-style coordination service with replicated storage and quorum-coordinated distributed operations.
+<p align="center">
+  <strong>A replicated Linda-style coordination service in Java 17 and gRPC.</strong>
+</p>
 
-[![Java 17](https://img.shields.io/badge/Java-17-blue)](https://openjdk.org/)
-[![gRPC](https://img.shields.io/badge/RPC-gRPC-00bfa5)](https://grpc.io/)
-[![CI](https://github.com/jorgeflmendes/replicated-tuplespaces/actions/workflows/ci.yml/badge.svg)](https://github.com/jorgeflmendes/replicated-tuplespaces/actions/workflows/ci.yml)
+<p align="center">
+  Blocking pattern-based tuple operations across replicated servers using Maekawa-style voter-set quorums, Protocol Buffers, and Java/Python CLI clients.
+</p>
 
-Replicated TupleSpaces implements a distributed coordination service with Java,
-gRPC, Protocol Buffers, and a complementary Python client. It exposes blocking
-Linda-style tuple operations and coordinates distributed `take` requests
-through intersecting voter sets inspired by Maekawa's mutual exclusion
-algorithm.
+<p align="center">
+  <a href="https://github.com/jorgeflmendes/replicated-tuplespaces/actions/workflows/ci.yml"><img src="https://github.com/jorgeflmendes/replicated-tuplespaces/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Java-17-20201D" alt="Java 17">
+  <img src="https://img.shields.io/badge/RPC-gRPC%20%2B%20Protobuf-0F766E" alt="gRPC and Protobuf">
+  <img src="https://img.shields.io/badge/Clients-Java%20%2B%20Python-20201D" alt="Java and Python clients">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> Â·
+  <a href="#architecture">Architecture</a> Â·
+  <a href="#getting-started">Getting started</a> Â·
+  <a href="#running-tests">Tests</a> Â·
+  <a href="#limitations">Limitations</a>
+</p>
 
 ## Overview
 
-Clients interact with a front-end service that orchestrates multiple backend
-replicas. `put` distributes tuples, `read` waits for a matching value, and
-`take` coordinates selection and removal across replicas. Tuple patterns are
-expressed as Java-compatible regular expressions.
+Clients talk to a front-end coordinator that orchestrates multiple TupleSpaces backend replicas over gRPC. `put` distributes tuples, `read` blocks until a regex-matching tuple is available, and `take` coordinates mutual-exclusion selection and removal across replicas using intersecting voter sets inspired by Maekawa's algorithm.
 
-The project demonstrates RPC contract design, replicated state, concurrency,
-blocking operations, quorum coordination, and multi-module service
-organization.
-
-## Academic Context
-
-This project was developed as part of the **Distributed Systems** course unit
-at **Instituto Superior Técnico, University of Lisbon**.
-
-This project explores replicated coordination services, concurrency,
-consistency, fault tolerance, and distributed communication.
-
-## Key Features
+## Key features
 
 - `put`, `read`, `take`, and `getTupleSpacesState` operations
 - Protocol Buffer API contracts and generated gRPC bindings
 - Java backend replicas and coordinating front-end
-- Blocking pattern-based reads and takes
-- Maekawa-style voter sets for distributed `take`
-- Java and Python command-line clients
-- Multi-module Maven build
+- Blocking Java regex pattern matching for `read` and `take`
+- Maekawa-style voter sets with replica-side operation locks for distributed `take`
+- Java and Python command-line clients in a multi-module Maven build
 
 ## Architecture
 
@@ -57,23 +52,11 @@ flowchart LR
     VOTERS --> R3
 ```
 
-For `take`, the front-end requests candidates from a voter set, intersects the
-returned tuple sets, selects a common tuple, and asks all replicas to remove
-it. Replica-side operation identifiers and pattern locks prevent incompatible
-concurrent selections.
+For `take`, the front-end queries a voter set for matching candidates, intersects the returned sets, picks a common tuple, and instructs all replicas to remove it while replica-side operation IDs and pattern locks prevent conflicting concurrent selections.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the component and request
-flow in more detail.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the request flow.
 
-## Tech Stack
-
-- Java 17
-- Maven 3.8+
-- gRPC and Protocol Buffers
-- Python 3.10+ client
-- GitHub Actions
-
-## Repository Structure
+## Repository structure
 
 ```text
 .
@@ -87,7 +70,7 @@ flow in more detail.
 `-- pom.xml                # Multi-module build
 ```
 
-## Getting Started
+## Getting started
 
 Prerequisites: Java 17, Maven 3.8+, and Python 3.10+ for the Python client.
 
@@ -97,30 +80,28 @@ cd replicated-tuplespaces
 mvn clean install
 ```
 
-Start three backend replicas in separate terminals:
+Start three backend replicas on ports `3001`, `3002`, and `3003`:
 
 ```bash
 cd single-server
 mvn exec:java -Dexec.args="3001"
 ```
 
-Repeat with ports `3002` and `3003`, then start the front-end:
+Start the front-end:
 
 ```bash
 cd front-end
 mvn exec:java -Dexec.args="2001 localhost:3001 localhost:3002 localhost:3003"
 ```
 
-Start the Java client:
+Run either the Java or Python client:
 
 ```bash
+# Java client
 cd client-java
 mvn exec:java -Dexec.args="localhost:2001 1"
-```
 
-Or install and run the Python client:
-
-```bash
+# Python client
 python -m pip install -r client-python/requirements.txt
 python client-python/client_main.py localhost:2001 1
 ```
@@ -134,37 +115,25 @@ take <user,.*,active>
 getTupleSpacesState
 ```
 
-## Running Tests
+## Running tests
 
 ```bash
 mvn test
 ```
 
-GitHub Actions compiles and tests the Maven reactor on pushes and pull requests.
-The repository also contains command-script samples under `tests/` for manual
-multi-process validation.
+GitHub Actions compiles and tests the Maven reactor on pushes and pull requests. Command-script samples under `tests/` support manual multi-process validation.
 
 ## Limitations
 
-- The implementation is an academic prototype, not a production coordination service.
-- Failure recovery and durable replica storage are outside the current scope.
+- Academic prototype rather than a production coordination service.
+- Durable replica storage and crash recovery are outside the current scope.
 - Pattern matching follows Java `String.matches(...)` semantics.
-- End-to-end distributed scenarios still require manual multi-process startup.
+- Multi-replica scenarios require manual multi-process startup.
 
-## Roadmap
+## Project origins
 
-- Add automated multi-replica integration tests
-- Document consistency and failure guarantees explicitly
-- Add deterministic fault-injection scenarios
-- Package local cluster startup with containers
+Developed for the **Distributed Systems** course at Instituto Superior TÃ©cnico, University of Lisbon ([course specification](https://github.com/tecnico-distsys/Tuplespaces-2025)).
 
-## Usage Note
+## Usage note
 
-No standalone repository license is currently included. The implementation and
-upstream course materials should not be redistributed or reused without
-reviewing the applicable terms.
-
-## References
-
-- [Distributed Systems project](https://github.com/tecnico-distsys/Tuplespaces-2025)
-- [gRPC documentation](https://grpc.io/docs/)
+No standalone repository license is currently included. Review applicable course terms before redistribution or reuse.
